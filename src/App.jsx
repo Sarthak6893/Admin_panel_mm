@@ -7,6 +7,7 @@ import OffersPage from './pages/OffersPage.jsx';
 import SocietiesPage from './pages/SocietiesPage.jsx';
 import SocietyLeadsPage from './pages/SocietyLeadsPage.jsx';
 import VendorsPage from './pages/VendorsPage.jsx';
+import WithdrawalsPage from './pages/WithdrawalsPage.jsx';
 
 const PAGES = [
   { key: 'leads', label: '📌 Society Leads' },
@@ -15,6 +16,7 @@ const PAGES = [
   { key: 'banners', label: '🎨 Home banners' },
   { key: 'offers', label: '🎁 Offers' },
   { key: 'vendors', label: '🧑‍🔧 Vendors' },
+  { key: 'withdrawals', label: '💸 Withdrawals' },
 ];
 
 export default function App() {
@@ -86,6 +88,7 @@ export default function App() {
           {page === 'services' && <ServicesPage />}
           {page === 'banners' && <BannersPage />}
           {page === 'offers' && <OffersPage />}
+          {page === 'withdrawals' && <WithdrawalsPage />}
           {page === 'vendors' && <VendorsPage />}
         </main>
       )}
