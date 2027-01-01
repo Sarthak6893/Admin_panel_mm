@@ -154,6 +154,8 @@ function VendorReview({ vendorId }) {
   const [review, setReview] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Admin ticks this after checking a typed-in PAN against its photo
+  const [panChecked, setPanChecked] = useState(false);
 
   async function load() {
     try {
@@ -208,6 +210,38 @@ function VendorReview({ vendorId }) {
       </p>
       <p style={styles.line}><b>Shop address:</b> {review.vendor.shop_address || '-'}</p>
       <p style={styles.line}><b>Service pincodes:</b> {review.pincodes.length ? review.pincodes.join(', ') : '-'}</p>
+      <h4 style={{ margin: '12px 0 6px', fontSize: 14 }}>PAN card</h4>
+      {!review.pan ? (
+        <p style={{ color: '#666', fontSize: 14 }}>No PAN on record yet.</p>
+      ) : (
+        <>
+          <p style={styles.line}>
+            <b>PAN number:</b> <code style={{ fontSize: 16, letterSpacing: 1 }}>{review.pan.pan_number}</code>{' '}
+            <span style={{ fontSize: 12, color: '#666' }}>
+              ({review.pan.pan_source === 'MANUAL' ? 'typed in by vendor' : 'from DigiLocker'})
+            </span>
+          </p>
+          <p style={styles.line}>
+            <b>Name on PAN:</b> {review.pan.pan_name || '-'}{review.vendor.name_locked ? ' (locked)' : ''}
+          </p>
+          <p style={styles.line}><b>Date of birth:</b> {review.pan.pan_dob || review.vendor.dob || '-'}</p>
+          {review.pan.pan_needs_review && (
+            <p style={{ ...styles.line, color: '#ef6c00', fontWeight: 600 }}>
+              Needs review: check the PAN photo against the number and name before approving.
+            </p>
+          )}
+          {review.pan.photo ? (
+            <img
+              src={`data:${review.pan.photo.mime};base64,${review.pan.photo.data}`}
+              alt="PAN card photo"
+              style={{ width: 280, borderRadius: 8, border: '1px solid #eee', marginBottom: 8 }}
+            />
+          ) : review.pan.pan_source === 'MANUAL' ? (
+            <p style={{ color: '#c62828', fontSize: 14 }}>PAN photo is missing on the server.</p>
+          ) : null}
+        </>
+      )}
+
       <p style={styles.line}><b>Live selfie:</b></p>
       {review.selfie ? (
         <img
@@ -218,9 +252,26 @@ function VendorReview({ vendorId }) {
       ) : (
         <p style={{ color: '#666', fontSize: 14 }}>No selfie submitted yet.</p>
       )}
+
+      <p style={{ ...styles.line, color: '#555', fontSize: 13 }}>
+        On approval the profile picture is set to the selfie above and the profile name to the PAN name.
+      </p>
+
+      {review.pan?.pan_needs_review && !approved && (
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, marginTop: 8 }}>
+          <input type="checkbox" checked={panChecked} onChange={(e) => setPanChecked(e.target.checked)} />
+          I checked the PAN photo matches the number and name
+        </label>
+      )}
       {error && <p style={{ color: '#c62828' }}>{error}</p>}
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-        <button style={styles.small} disabled={busy || approved || !review.selfie} onClick={() => decide('approve')}>
+        <button
+          style={styles.small}
+          disabled={
+            busy || approved || !review.selfie || !review.pan
+            || (review.pan?.pan_needs_review && !panChecked)
+          }
+          onClick={() => decide('approve')}>
           Approve
         </button>
         <button style={styles.small} disabled={busy || !approved} onClick={() => decide('reject')}>
@@ -250,7 +301,7 @@ function VendorDetail({ detail }) {
       </div>
 
       <div style={styles.card}>
-        <h3 style={styles.h3}>PAN (DigiLocker)</h3>
+        <h3 style={styles.h3}>PAN card</h3>
         {!pan ? (
           <p style={{ color: '#666', fontSize: 14 }}>Not verified through DigiLocker yet.</p>
         ) : (

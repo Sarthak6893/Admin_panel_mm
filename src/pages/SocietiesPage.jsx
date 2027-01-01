@@ -55,7 +55,7 @@ export default function SocietiesPage() {
   // Add/Update society
   async function saveSociety(e) {
     e.preventDefault();
-    if (!societyForm.name || !societyForm.address) {
+    if (!societyForm.name.trim() || !societyForm.address.trim()) {
       setError('Society name and address are required');
       return;
     }
@@ -76,7 +76,7 @@ export default function SocietiesPage() {
   // Add/Update member
   async function saveMember(e) {
     e.preventDefault();
-    if (!memberForm.name || !memberForm.mobile_number) {
+    if (!memberForm.name.trim() || !memberForm.mobile_number.trim()) {
       setError('Member name and mobile number are required');
       return;
     }
